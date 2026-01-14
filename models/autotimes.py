@@ -1,7 +1,7 @@
 import torch
 import torch.nn as nn
 from transformers.models.gpt2.modeling_gpt2 import GPT2Model
-from transformers import LlamaForCausalLM, OPTForCausalLM
+from transformers import LlamaForCausalLM, OPTForCausalLM, GPT2Config, LlamaConfig, OPTConfig
 from layers.MLP import AutoTimesMLP
 
 class Model(nn.Module):
@@ -58,15 +58,18 @@ class Model(nn.Module):
         """
         print("> loading model: ", model_name)
         if model_name == "OPT":
-            self.model = OPTForCausalLM.from_pretrained("facebook/opt-125m", torch_dtype=torch.float16)
+            self.opt_config = OPTConfig.from_pretrained("facebook/opt-125m")
+            self.model = OPTForCausalLM(self.opt_config).to(torch.float16)  # initialize with random weights
             self.model.model.decoder.project_in = None
             self.model.model.decoder.project_out = None
             self.hidden_dim = 2048
         elif model_name == "LLAMA":
-            self.model = LlamaForCausalLM.from_pretrained("meta-llama/Llama-2-7b", torch_dtype=torch.float32)
+            self.llama_config = LlamaConfig.from_pretrained("meta-llama/Llama-2-7b")
+            self.model = LlamaForCausalLM(self.llama_config).to(torch.float32)  # initialize with random weights
             self.hidden_dim = 4096
         elif model_name == "GPT2":
-            self.model = GPT2Model.from_pretrained("openai-community/gpt2") 
+            self.gpt2_config = GPT2Config.from_pretrained("openai-community/gpt2")
+            self.model = GPT2Model(self.gpt2_config)  # initialize with random weights
             self.hidden_dim = 768
         else:
             raise NotImplementedError(f"Model {model_name} not supported")

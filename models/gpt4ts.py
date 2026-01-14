@@ -2,6 +2,7 @@ import torch
 import torch.nn as nn
 from einops import rearrange
 from transformers.models.gpt2.modeling_gpt2 import GPT2Model
+from transformers import GPT2Config
 
 
 class Model(nn.Module):
@@ -30,10 +31,10 @@ class Model(nn.Module):
         self.padding_patch_layer = nn.ReplicationPad1d((0, self.stride)) 
         self.patch_num += 1
         
-        self.gpt2 = GPT2Model.from_pretrained(
-            'gpt2', attn_implementation="eager", 
-            output_hidden_states=True
-        )  # loads a pretrained GPT-2 base model
+        self.gpt2_config = GPT2Config.from_pretrained('gpt2')
+        self.gpt2_config.attn_implementation = "eager"
+        self.gpt2_config.output_hidden_states = True
+        self.gpt2 = GPT2Model(self.gpt2_config)  # initialize with random weights
         self.gpt2.h = self.gpt2.h[:self.gpt_layers]
             
         self.in_layer = nn.Linear(configs.patch_size, configs.d_model)
