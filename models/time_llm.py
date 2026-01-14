@@ -89,21 +89,21 @@ class Model(nn.Module):
             self.llama_config.num_hidden_layers = layers
             self.llama_config.output_attentions = True
             self.llama_config.output_hidden_states = True
-            self.llm_model = LlamaModel.from_pretrained('huggyllama/llama-7b',config=self.llama_config)
+            self.llm_model = LlamaModel(self.llama_config)  # initialize with random weights
             self.tokenizer = LlamaTokenizer.from_pretrained('huggyllama/llama-7b')
         elif model_name == 'GPT2':
             self.gpt2_config = GPT2Config.from_pretrained('openai-community/gpt2')
             self.gpt2_config.num_hidden_layers = layers
             self.gpt2_config.output_attentions = True
             self.gpt2_config.output_hidden_states = True
-            self.llm_model = GPT2Model.from_pretrained('openai-community/gpt2',config=self.gpt2_config)
+            self.llm_model = GPT2Model(self.gpt2_config)  # initialize with random weights
             self.tokenizer = GPT2Tokenizer.from_pretrained('openai-community/gpt2')
         elif model_name == 'BERT':
             self.bert_config = BertConfig.from_pretrained('google-bert/bert-base-uncased')
             self.bert_config.num_hidden_layers = layers
             self.bert_config.output_attentions = True
             self.bert_config.output_hidden_states = True
-            self.llm_model = BertModel.from_pretrained('google-bert/bert-base-uncased',config=self.bert_config)
+            self.llm_model = BertModel(self.bert_config)  # initialize with random weights
             self.tokenizer = BertTokenizer.from_pretrained('google-bert/bert-base-uncased')
         else:
             raise Exception('LLM model is not defined')
